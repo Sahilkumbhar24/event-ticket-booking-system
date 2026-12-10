@@ -4,6 +4,12 @@ Box Office lets attendees search upcoming events, reserve tickets, and cancel th
 
 The repository root contains the Express and TypeScript API, Zod validators, Prisma schema, and SQLite migrations. The React, Vite, and Tailwind CSS application lives in `frontend/`. Prices are displayed in USD and stored in integer cents. Each booking keeps its original total when an administrator changes the event price.
 
+## Live Demo
+
+[Live Application](https://event-ticket-booking-system-production-9d9ecd9c.up.railway.app/)
+
+The first request may take a few seconds while the server wakes from a cold start.
+
 ## Run locally
 
 Use Node.js 24 and npm. Run the following from the repository root in PowerShell.
@@ -59,11 +65,11 @@ Open the local URL printed by Vite, usually `http://localhost:5173`. Vite proxie
 
 ## Tests and coverage
 
-Verified against commit `126300d` with Node.js 24. The TypeScript check and Vite production build passed. Jest and Supertest passed **68 tests across 4 suites** with zero failures. The suites cover authentication, authorization middleware, events, and bookings. Booking regressions include concurrent requests for the last seat, simultaneous cancellation, stale admin edits, and exact price snapshots above JavaScript’s safe integer range.
+Verified against commit `2059ff6` with Node.js 24. The TypeScript check and Vite production build passed. Jest and Supertest passed **68 tests across 4 suites** with zero failures. The suites cover authentication, authorization middleware, events, and bookings. Booking regressions include concurrent requests for the last seat, simultaneous cancellation, stale admin edits, and exact price snapshots above JavaScript’s safe integer range.
 
 | Backend statements | Branches | Functions | Lines |
 | ---: | ---: | ---: | ---: |
-| 91.02% | 70.58% | 91.11% | 93.80% |
+| 89.80% | 71.01% | 89.13% | 92.76% |
 
 Run from the repository root:
 
@@ -77,6 +83,6 @@ Jest migrates a dedicated `test.db` and resets fixtures between cases. Each run 
 
 ## My AI Usage
 
-I used **ChatGPT Codex** throughout this assessment. I specified the stack and business rules, requested RED and GREEN phases, and asked for an edge-case review. Codex wrote the integration tests and implementation, built the React interface, ran the checks, and prepared the screenshots and documentation. The commits identify Codex as an AI co-author.
+I used **ChatGPT Codex** throughout this assessment. I specified the stack and business rules, requested RED and GREEN phases, and asked for an edge-case review. Codex wrote the TDD test suites, implemented the backend and React frontend, hardened booking and inventory edge cases, ran the checks, and prepared the screenshots and documentation. The commits identify Codex as an AI co-author. The full, unedited Codex session history is linked in [prompts/](prompts/codex-session.md).
 
 Using AI made it practical to turn individual rules into executable checks. One example was cancellation: a sequential test checked that a second attempt failed, while a concurrent test checked that two requests could only restore the seats once. Another was price precision: the initial implementation used BigInt for multiplication, but a regression test showed that a valid large total still produced an HTTP 500. Codex changed the SQLite adapter configuration and verified that booking history returned the exact total after a price change. Those failures shaped the implementation and illustrate why running the tests mattered throughout the workflow.
