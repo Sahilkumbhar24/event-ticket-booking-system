@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build": "npm --prefix frontend ci && npm --prefix frontend run build",
     "postinstall": "prisma generate",
     "db:dev": "node scripts/migrate.cjs",
     "test": "jest --runInBand",
