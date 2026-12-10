@@ -8,7 +8,7 @@
     "db:dev": "node scripts/migrate.cjs",
     "test": "jest --runInBand",
     "typecheck": "tsc --noEmit",
-    "start": "tsx src/server.ts",
+    "start": "node scripts/migrate.cjs && tsx src/server.ts",
     "dev": "tsx src/server.ts"
   },
   "dependencies": {
