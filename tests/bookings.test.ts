@@ -181,3 +181,41 @@ describe('booking authentication', () => {
     expect(await prisma.booking.findMany()).toEqual([booking])
   })
 })
+
+describe('booking invariants across requests', () => {
+  it('restores inventory exactly once for simultaneous cancellation requests', async () => {
+    const booking = await seedBooking()
+    const responses = await Promise.all([1, 2].map(() =>
+      api.post(cancelPath(booking.id)).set('Authorization', owner.auth)
+    ))
+    expect(responses.map(response => response.status).sort()).toEqual([200, 400])
+    expect(await seats()).toBe(4)
+  })
+
+  it('preserves live inventory when editing details and rejects a stale seat edit', async () => {
+    await seedBooking()
+    const { id, seatsAvailable, ...details } = event
+    await api.put(eventPath()).set('Authorization', admin.auth).send({ ...details, name: 'Renamed' }).expect(200)
+    expect(await seats()).toBe(2)
+    await api.put(eventPath()).set('Authorization', admin.auth)
+      .send({ ...details, seatsAvailable: 5, expectedSeatsAvailable: seatsAvailable }).expect(409)
+    expect(await seats()).toBe(2)
+  })
+
+  it('leaves room to return confirmed tickets after an admin edit', async () => {
+    const booking = await seedBooking()
+    await api.put(eventPath()).set('Authorization', admin.auth)
+      .send({ ...event, seatsAvailable: 2_147_483_647 }).expect(400)
+    await api.post(cancelPath(booking.id)).set('Authorization', owner.auth).expect(200)
+    expect(await seats()).toBe(4)
+  })
+
+  it('preserves a price snapshot above the safe JSON integer range in booking history', async () => {
+    const tickets = 2_147_483_647
+    await prisma.event.update({ where: { id: event.id }, data: { ticketPrice: tickets, seatsAvailable: tickets } })
+    await api.post(eventPath() + '/book').set('Authorization', owner.auth).send({ tickets }).expect(201)
+    await prisma.event.update({ where: { id: event.id }, data: { ticketPrice: 1 } })
+    const { body } = await api.get('/api/bookings/me').set('Authorization', owner.auth).expect(200)
+    expect(body[0].totalPrice).toBe((BigInt(tickets) ** 2n).toString())
+  })
+})

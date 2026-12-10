@@ -6,6 +6,7 @@ import { authenticate, requireAdmin } from '../middlewares/auth'
 export const eventRoutes = Router()
 eventRoutes.use(authenticate)
 eventRoutes.get('/', events.list)
+eventRoutes.get('/manage', requireAdmin, events.manage)
 eventRoutes.get('/search', events.search)
 eventRoutes.post('/', requireAdmin, events.create)
 eventRoutes.put('/:id', requireAdmin, events.update)

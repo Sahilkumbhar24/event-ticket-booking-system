@@ -15,6 +15,11 @@ export const eventSchema = z.object({
   dateTime: timestamp, ticketPrice: amount, seatsAvailable: amount,
 })
 
+export const updateSchema = eventSchema.extend({
+  seatsAvailable: amount.optional(),
+  expectedSeatsAvailable: amount.optional(),
+})
+
 export const searchSchema = z.object({
   name: text.optional(), venue: text.optional(), category: text.optional(),
   startDate: dateBound(false).optional(), endDate: dateBound(true).optional(),

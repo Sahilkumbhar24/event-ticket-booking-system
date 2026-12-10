@@ -22,8 +22,27 @@ export function create(data: EventInput) {
   return writeEvent(prisma.event.create({ data }))
 }
 
-export function update(id: number, data: EventInput) {
-  return writeEvent(prisma.event.update({ where: { id }, data }))
+type EventUpdate = Omit<EventInput, 'seatsAvailable'> & {
+  seatsAvailable?: number
+  expectedSeatsAvailable?: number
+}
+
+export function update(id: number, { expectedSeatsAvailable, ...data }: EventUpdate) {
+  return writeEvent(prisma.$transaction(async tx => {
+    if (data.seatsAvailable !== undefined) {
+      const current = await tx.event.findUniqueOrThrow({ where: { id } })
+      if (expectedSeatsAvailable !== undefined && expectedSeatsAvailable !== current.seatsAvailable) {
+        throw new HttpError(409, 'Seat availability changed. Reopen the event and try again.')
+      }
+      const reserved = await tx.booking.aggregate({
+        where: { eventId: id, status: 'CONFIRMED' }, _sum: { tickets: true },
+      })
+      if (data.seatsAvailable + (reserved._sum.tickets ?? 0) > 2_147_483_647) {
+        throw new HttpError(400, 'Seat capacity exceeds the supported limit')
+      }
+    }
+    return tx.event.update({ where: { id }, data })
+  }))
 }
 
 export function remove(id: number) {
@@ -41,4 +60,8 @@ export async function upcoming(filters: EventSearch = {}) {
   })
   const name = filters.name?.toLowerCase()
   return name ? events.filter(event => event.name.toLowerCase().includes(name)) : events
+}
+
+export function listAll() {
+  return prisma.event.findMany({ orderBy: [{ dateTime: 'asc' }, { id: 'asc' }] })
 }

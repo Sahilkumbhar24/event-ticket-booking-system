@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root { font-family: Inter, system-ui, sans-serif; color: #1c2824; background: #f7f5ef; }
+.shell { width: min(1152px, 92%); margin: auto; }
+header, .auth-cover { background-color: #122f29; color: #fffaf0; }
+.navbar, nav, .heading, .actions, .ticket-foot, .reservation, .strip { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+.navbar, .heading, .ticket-foot, .reservation, .strip { justify-content:space-between; }
+.navbar { min-height:72px; padding-block: .7rem; }
+nav a { padding: .45rem .25rem; }
+nav a[aria-current] { color: #f5d39e; border-bottom: 2px solid; }
+.brand, h1, h2 { font-family: Georgia, serif; font-weight: bold; letter-spacing: -.04em; }
+.brand { font-size: 1.7rem; }
+.brand span { color: #f6ae7d; }
+h1 { font-size: clamp(2.8rem,6vw,5rem); line-height:1.05; }
+h2 { font-size: 1.6rem; line-height:1.2; overflow-wrap:anywhere; }
+.heading { margin: 2.6rem 0 1.8rem; }
+.content { padding-bottom: 3rem; }
+button { background: #194b3d; color: white; padding: .65rem 1rem; border-radius: .5rem; font-weight: 650; cursor:pointer; }
+button:hover:enabled { filter: brightness(1.13); }
+button:disabled { background:#e4e6df; color:#545e57; cursor:default; }
+.secondary { background:white; color:#214c3d; border:1px solid #abbbb0; }
+.signout { background:transparent; border:1px solid #638579; }
+:focus-visible { outline: 3px solid #d18b38; outline-offset: 3px; }
+.filters,.form-grid { display:grid; gap:.85rem; }
+.filters { @apply grid-cols-2 lg:grid-cols-4; padding:1rem; background:#eeeee6; border:1px solid #d7dbcf; border-radius:.8rem; margin-bottom:1.5rem; align-items:end; }
+label { display:grid; gap:.35rem; font-size:.86rem; font-weight:650; min-width:0; }
+input { background:white; color:#1c2824; border:1px solid #acbaae; padding:.55rem .7rem; min-height:42px; width:100%; min-width:0; border-radius:.4rem; font: inherit; font-weight:400; }
+.cards { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3; gap:1rem; }
+.ticket, .reservation, .empty { background:#fff; border:1px solid #d7dbcf; border-radius:.8rem; overflow:hidden; }
+.strip,.status { text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:750; }
+.strip { color:#fff; padding:1rem; min-height:5.2rem; align-items:start; background:repeating-linear-gradient(115deg,transparent 0 18px,#ffffff18 18px 19px),#335844; }
+.ticket:nth-child(3n+2) .strip { background-color:#744534; }
+.ticket:nth-child(3n+3) .strip { background-color:#444b71; }
+.ticket-body,.reservation,.empty { padding:1.15rem; }
+.ticket-body p,.reservation p,dialog p { color:#46584c; margin:.35rem 0; }
+.ticket-foot,.actions { margin-top:1.1rem; }
+.actions { gap:.6rem; }
+small { display:block; color:#516357; font-size:.85rem; }
+.booking-list { display:grid; gap:1rem; }
+.status { color:#315644; margin-bottom:.4rem; }
+.reservation button { margin-top:.55rem; }
+.error,.notice { padding:.75rem 1rem; border-radius:.5rem; }
+.error { background:#fbe6e0; color:#8b2724; }
+.notice { margin-top:1rem; background:#e2edda; }
+.auth { width:min(920px,92%); margin:clamp(2rem,10vh,7rem) auto; display:grid; grid-template-columns:1fr 1fr; background:white; border:1px solid #d4d9cd; border-radius:1.2rem; overflow:hidden; }
+.auth-cover { min-height:470px; padding:2.2rem; display:flex; flex-direction:column; justify-content:space-between; background-image:repeating-linear-gradient(130deg,transparent 0 25px,#ffffff13 25px 26px); }
+.auth-form { display:grid; align-content:center; gap:1rem; padding:clamp(1.4rem,4vw,3rem); }
+.auth-form a { color:#24523d; text-decoration:underline; }
+dialog { margin:auto; width:min(94vw,530px); max-height:90vh; overflow:auto; background:#fff; color:inherit; padding:1.5rem; border-radius:.9rem; }
+dialog::backdrop { background:#142c25a8; }
+dialog form { display:grid; gap:.85rem; margin-top:1rem; }
+.form-grid { @apply grid-cols-1 sm:grid-cols-2; }
+@media(max-width:600px) { .auth { grid-template-columns:1fr; } .auth-cover { min-height:155px; padding:1.35rem; } .navbar { gap:.45rem; } .navbar nav { order:3; width:100%; } .heading { margin:1.6rem 0; } }
